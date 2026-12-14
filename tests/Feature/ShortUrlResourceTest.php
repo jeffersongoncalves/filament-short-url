@@ -1,5 +1,6 @@
 <?php
 
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\Gate;
 use JeffersonGoncalves\Filament\ShortUrl\FilamentShortUrlPlugin;
 use JeffersonGoncalves\Filament\ShortUrl\Resources\ShortUrlResource\Pages\CreateShortUrl;
@@ -86,11 +87,10 @@ it('can render the edit page', function () {
     $shortUrl = ShortUrl::factory()->create();
 
     livewire(EditShortUrl::class, ['record' => $shortUrl->getRouteKey()])
-        ->assertSuccessful()
-        ->assertFormSet([
+        ->assertSuccessful()->assertSchemaStateSet([
             'destination_url' => $shortUrl->destination_url,
             'url_key' => $shortUrl->url_key,
-        ]);
+        ], 'form');
 });
 
 it('can update a short url', function () {
@@ -108,7 +108,7 @@ it('locks url_key from being changed on edit', function () {
     $shortUrl = ShortUrl::factory()->create(['url_key' => 'original-key']);
 
     livewire(EditShortUrl::class, ['record' => $shortUrl->getRouteKey()])
-        ->assertFormFieldIsDisabled('url_key')
+        ->assertFormFieldDisabled('url_key')
         ->fillForm(['url_key' => 'attempted-change'])
         ->call('save')
         ->assertHasNoFormErrors();
@@ -178,8 +178,7 @@ it('can clear a custom domain from a short url on edit', function () {
     $domain = CustomDomain::factory()->verified()->create();
     $shortUrl = ShortUrl::factory()->create(['custom_domain_id' => $domain->id]);
 
-    livewire(EditShortUrl::class, ['record' => $shortUrl->getRouteKey()])
-        ->assertFormSet(['custom_domain_id' => $domain->id])
+    livewire(EditShortUrl::class, ['record' => $shortUrl->getRouteKey()])->assertSchemaStateSet(['custom_domain_id' => $domain->id], 'form')
         ->fillForm(['custom_domain_id' => null])
         ->call('save')
         ->assertHasNoFormErrors();
@@ -226,8 +225,7 @@ it('shows the qr code table action', function () {
 
     $shortUrl = ShortUrl::factory()->create();
 
-    livewire(ListShortUrls::class)
-        ->assertTableActionVisible('qr_code', $shortUrl);
+    livewire(ListShortUrls::class)->assertActionVisible(TestAction::make('qr_code')->table($shortUrl));
 });
 
 it('lets the plugin authorization closure override a denying policy', function () {
