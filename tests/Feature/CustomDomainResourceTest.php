@@ -1,5 +1,6 @@
 <?php
 
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\Queue;
 use JeffersonGoncalves\Filament\ShortUrl\Resources\CustomDomainResource\Pages\CreateCustomDomain;
 use JeffersonGoncalves\Filament\ShortUrl\Resources\CustomDomainResource\Pages\EditCustomDomain;
@@ -45,8 +46,7 @@ it('can edit a custom domain', function () {
 it('shows the dns instructions action on the table', function () {
     $domain = CustomDomain::factory()->create();
 
-    livewire(ListCustomDomains::class)
-        ->assertTableActionVisible('dns_instructions', $domain);
+    livewire(ListCustomDomains::class)->assertActionVisible(TestAction::make('dns_instructions')->table($domain));
 });
 
 it('dispatches a VerifyDomainJob for the verify now action', function () {
@@ -64,12 +64,12 @@ it('disables the default toggle until the domain is verified', function () {
     $unverified = CustomDomain::factory()->create();
 
     livewire(EditCustomDomain::class, ['record' => $unverified->getRouteKey()])
-        ->assertFormFieldIsDisabled('is_default');
+        ->assertFormFieldDisabled('is_default');
 
     $verified = CustomDomain::factory()->verified()->create();
 
     livewire(EditCustomDomain::class, ['record' => $verified->getRouteKey()])
-        ->assertFormFieldIsEnabled('is_default');
+        ->assertFormFieldEnabled('is_default');
 });
 
 it('ignores an is_default toggle submitted while the domain is unverified', function () {
@@ -101,10 +101,7 @@ it('shows the set default action only for verified, non-default domains', functi
     $default = CustomDomain::factory()->verified()->create(['is_default' => true]);
     $unverified = CustomDomain::factory()->create();
 
-    livewire(ListCustomDomains::class)
-        ->assertTableActionVisible('set_default', $verified)
-        ->assertTableActionHidden('set_default', $default)
-        ->assertTableActionHidden('set_default', $unverified);
+    livewire(ListCustomDomains::class)->assertActionVisible(TestAction::make('set_default')->table($verified))->assertActionHidden(TestAction::make('set_default')->table($default))->assertActionHidden(TestAction::make('set_default')->table($unverified));
 });
 
 it('sets a domain as default via the set default table action and clears the previous default', function () {

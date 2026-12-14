@@ -1,5 +1,6 @@
 <?php
 
+use Filament\Actions\Testing\TestAction;
 use JeffersonGoncalves\Filament\ShortUrl\FilamentShortUrlPlugin;
 use JeffersonGoncalves\Filament\ShortUrl\Pages\MetricsPage;
 use JeffersonGoncalves\Filament\ShortUrl\Resources\ShortUrlResource\Pages\ListShortUrls;
@@ -54,8 +55,7 @@ it('hides the statistics row action and metrics page when hideStatistics is enab
 
     $shortUrl = ShortUrl::factory()->create();
 
-    livewire(ListShortUrls::class)
-        ->assertTableActionHidden('statistics', $shortUrl);
+    livewire(ListShortUrls::class)->assertActionHidden(TestAction::make('statistics')->table($shortUrl));
 
     expect(MetricsPage::canAccess())->toBeFalse();
 
