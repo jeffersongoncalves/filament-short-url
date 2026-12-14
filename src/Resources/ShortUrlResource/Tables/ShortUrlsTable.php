@@ -112,7 +112,7 @@ class ShortUrlsTable
                     ->label(__('filament-short-url::resources/short-url.fields.is_enabled')),
 
                 Filter::make('created_at')
-                    ->schema([
+                    ->form([
                         DatePicker::make('created_from')
                             ->label(__('filament-short-url::resources/short-url.filters.created_from')),
                         DatePicker::make('created_until')

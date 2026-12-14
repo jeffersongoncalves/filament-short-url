@@ -1,5 +1,6 @@
 <?php
 
+use Filament\Actions\Testing\TestAction;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Database\Eloquent\Collection;
 use JeffersonGoncalves\Filament\ShortUrl\FilamentShortUrlPlugin;
@@ -75,7 +76,7 @@ it('moves short urls to a folder using the resource query directly', function ()
     expect($urls->fresh()->pluck('folder_id')->unique()->all())->toBe([$folder->id]);
 
     livewire(ListShortUrls::class)
-        ->assertTableBulkActionExists('move_to_folder');
+        ->assertActionExists(TestAction::make('move_to_folder')->table()->bulk());
 });
 
 it('applies tags to short urls using the resource relation directly', function () {
@@ -91,7 +92,7 @@ it('applies tags to short urls using the resource relation directly', function (
     }
 
     livewire(ListShortUrls::class)
-        ->assertTableBulkActionExists('apply_tags');
+        ->assertActionExists(TestAction::make('apply_tags')->table()->bulk());
 });
 
 it('hides folder/tag filters and bulk actions when disabled on the plugin', function () {
@@ -100,8 +101,8 @@ it('hides folder/tag filters and bulk actions when disabled on the plugin', func
     livewire(ListShortUrls::class)
         ->assertTableFilterHidden('folder_id')
         ->assertTableFilterHidden('tags')
-        ->assertTableBulkActionHidden('move_to_folder')
-        ->assertTableBulkActionHidden('apply_tags');
+        ->assertActionHidden(TestAction::make('move_to_folder')->table()->bulk())
+        ->assertActionHidden(TestAction::make('apply_tags')->table()->bulk());
 
     FilamentShortUrlPlugin::get()->hideFolders(false)->hideTags(false);
 });
@@ -110,12 +111,12 @@ it('shows the assign custom domain bulk action only when domains are enabled', f
     config(['short-url.domains.enabled' => false]);
 
     livewire(ListShortUrls::class)
-        ->assertTableBulkActionHidden('assign_custom_domain');
+        ->assertActionHidden(TestAction::make('assign_custom_domain')->table()->bulk());
 
     config(['short-url.domains.enabled' => true]);
 
     livewire(ListShortUrls::class)
-        ->assertTableBulkActionExists('assign_custom_domain');
+        ->assertActionExists(TestAction::make('assign_custom_domain')->table()->bulk());
 });
 
 it('assigns a custom domain to short urls in bulk', function () {

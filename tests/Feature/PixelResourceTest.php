@@ -43,8 +43,7 @@ it('loads existing config back into the provider fields on edit', function () {
         'config' => ['pixel_id' => '999'],
     ]);
 
-    livewire(EditPixel::class, ['record' => $pixel->getRouteKey()])
-        ->assertFormSet(['config_field_0' => '999']);
+    livewire(EditPixel::class, ['record' => $pixel->getRouteKey()])->assertSchemaStateSet(['config_field_0' => '999'], 'form');
 });
 
 it('renders the snippet preview of the test table action escaped', function () {
